@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Grammar Quiz: Too vs. Enough</title>
+    <!-- Importing Google Fonts for a professional, academic feel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- 1. Base Setup --- */
+        :root {
+            --font-heading: 'Poppins', sans-serif;
+            --font-body: 'Lato', sans-serif;
+            --color-bg: #f8fafc; /* Light gray background */
+            --color-surface: #ffffff; /* White paper background */
+            --color-text-primary: #1e293b; /* Dark slate */
+            --color-text-secondary: #475569; /* Medium slate */
+            --color-accent: #4f46e5; /* Indigo */
+            --color-accent-hover: #4338ca;
+            --color-border: #e2e8f0; /* Light border */
+            --color-correct-bg: #dcfce7; /* Light green */
+            --color-correct-border: #22c55e; /* Green */
+            --color-incorrect-bg: #fee2e2; /* Light red */
+            --color-incorrect-border: #ef4444; /* Red */
+            --color-explanation-bg: #fffbeb; /* Light yellow */
+            --color-explanation-border: #f59e0b; /* Amber */
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--color-bg);
+            color: var(--color-text-secondary);
+            margin: 0;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+        }
+
+        /* --- 2. Quiz Container & Header --- */
+        .quiz-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: var(--color-surface);
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.07);
+            border: 1px solid var(--color-border);
+            overflow: hidden; /* To contain the header's background */
+        }
+
+        .quiz-header {
+            padding: 2.5rem 3rem;
+            background-color: var(--color-accent);
+            color: var(--color-surface);
+            border-bottom: 5px solid var(--color-accent-hover);
+        }
+
+        .quiz-header h1 {
+            font-family: var(--font-heading);
+            margin: 0;
+            font-size: 2.25rem;
+            font-weight: 700;
+        }
+
+        .quiz-header p {
+            margin: 0.25rem 0 0 0;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        #quizForm {
+            padding: 3rem;
+        }
+
+        .quiz-section-header {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: var(--color-text-primary);
+            margin-top: 2.5rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        .quiz-section-header:first-of-type {
+            margin-top: 0;
+        }
+
+        /* --- 3. Question Styling --- */
+        .question-block {
+            margin-bottom: 2.5rem;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--color-text-primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .question-text span {
+            font-family: var(--font-heading);
+            font-size: 1.25rem;
+            color: var(--color-accent);
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+
+        .options-container label {
+            display: block;
+            padding: 1rem 1.25rem;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            position: relative;
+        }
+
+        .options-container label:hover {
+            background-color: #f9fafb;
+            border-color: #cbd5e1;
+        }
+        
+        /* Hide the default radio button */
+        .options-container input[type="radio"] {
+            opacity: 0;
+            position: absolute;
+            width: 0;
+            height: 0;
+        }
+        
+        .options-container label span {
+            font-weight: 700;
+            margin-right: 0.75rem;
+            color: var(--color-text-primary);
+        }
+        
+        /* Custom radio button */
+        .options-container label::before {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            border-radius: 50%;
+            border: 2px solid var(--color-border);
+            vertical-align: -5px;
+            transition: all 0.2s ease;
+        }
+
+        .options-container input[type="radio"]:checked + label::before {
+            border-color: var(--color-accent);
+            background-color: var(--color-accent);
+            box-shadow: 0 0 0 3px var(--color-surface) inset, 0 0 0 2px var(--color-accent) inset;
+        }
+        
+        .options-container input[type="radio"]:disabled + label {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+        
+        .options-container input[type="radio"]:disabled + label:hover {
+             background-color: transparent;
+             border-color: var(--color-border);
+        }
+
+        /* --- 4. Results & Feedback Styling --- */
+        
+        .feedback-correct {
+            background-color: var(--color-correct-bg);
+            border-color: var(--color-correct-border);
+            color: #065f46;
+        }
+        
+        .feedback-correct::after {
+            content: '✔ Correct';
+            font-weight: 700;
+            float: right;
+            color: var(--color-correct-border);
+        }
+        
+        .feedback-incorrect {
+            background-color: var(--color-incorrect-bg);
+            border-color: var(--color-incorrect-border);
+            color: #991b1b;
+        }
+        
+        .feedback-incorrect::after {
+            content: '✘ Incorrect';
+            font-weight: 700;
+            float: right;
+            color: var(--color-incorrect-border);
+        }
+
+        .feedback-correct-answer {
+            background-color: var(--color-correct-bg);
+            border-color: var(--color-correct-border);
+            color: #065f46;
+        }
+        
+        .feedback-correct-answer::after {
+            content: 'Correct Answer';
+            font-weight: 700;
+            float: right;
+            color: var(--color-correct-border);
+        }
+
+        .explanation {
+            margin-top: 1.25rem;
+            padding: 1rem;
+            background-color: var(--color-explanation-bg);
+            border: 1px solid var(--color-explanation-border);
+            border-left-width: 5px;
+            border-radius: 8px;
+            color: #78350f;
+            font-size: 0.95rem;
+            display: none; /* Hidden by default, shown by JS */
+        }
+
+        .explanation strong {
+            color: #78350f;
+        }
+
+        /* --- 5. Buttons & Results Summary --- */
+        .button-container {
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--color-border);
+            margin-top: 3rem;
+        }
+
+        .quiz-button {
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            font-weight: 500;
+            background-color: var(--color-accent);
+            color: var(--color-surface);
+            border: none;
+            padding: 0.9rem 2.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+        }
+
+        .quiz-button:hover {
+            background-color: var(--color-accent-hover);
+        }
+        
+        #tryAgainButton {
+            background-color: var(--color-text-secondary);
+            margin-left: 1rem;
+        }
+        #tryAgainButton:hover {
+            background-color: var(--color-text-primary);
+        }
+
+        #results-summary {
+            text-align: center;
+            padding: 2.5rem;
+            background-color: var(--color-bg);
+            border-bottom: 1px solid var(--color-border);
+            font-size: 1.25rem;
+            display: none; /* Hidden by default */
+        }
+        
+        #results-summary h2 {
+            font-family: var(--font-heading);
+            color: var(--color-text-primary);
+            margin: 0 0 0.5rem 0;
+            font-size: 2rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <div class="quiz-header">
+            <h1>Advanced Grammar Quiz</h1>
+            <p>CEFR B1-B2 Level: Using 'Too' and 'Enough'</p>
+        </div>
+
+        <!-- This div will be populated by JS after submission -->
+        <div id="results-summary"></div>
+
+        <form id="quizForm">
+
+            <!-- === SECTION 1: Knowledge/Fact Checking === -->
+            <h2 class="quiz-section-header">Q1-5: Knowledge/Fact Checking</h2>
+
+            <!-- Q1 -->
+            <div class="question-block" id="q1-block">
+                <p class="question-text"><span>Q1.</span> Which statement best describes the primary meaning of the word 'too' when used as a qualifier (e.g., 'too hot')?</p>
+                <div class="options-container">
+                    <input type="radio" id="q1a" name="q1" value="A">
+                    <label for="q1a"><span>A.</span> It signifies that something has met the minimum requirement.</label>
+                    
+                    <input type="radio" id="q1b" name="q1" value="B">
+                    <label for="q1b"><span>B.</span> It implies an excessive amount or degree, often suggesting a negative result or problem.</label>
+                    
+                    <input type="radio" id="q1c" name="q1" value="C">
+                    <label for="q1c"><span>C.</span> It is a neutral term used to intensify an adjective, similar to 'very'.</label>
+                    
+                    <input type="radio" id="q1d" name="q1" value="D">
+                    <label for="q1d"><span>D.</span> It indicates a sufficient or satisfactory amount.</label>
+                </div>
+                <div class="explanation" id="q1-explanation"></div>
+            </div>
+
+            <!-- Q2 -->
+            <div class="question-block" id="q2-block">
+                <p class="question-text"><span>Q2.</span> What is the primary function of the word 'enough' in a sentence?</p>
+                <div class="options-container">
+                    <input type="radio" id="q2a" name="q2" value="A">
+                    <label for="q2a"><span>A.</span> To indicate a quantity that is more than necessary.</label>
+                    
+                    <input type="radio" id="q2b" name="q2" value="B">
+                    <label for="q2b"><span>B.</span> To describe the absolute maximum possible quantity.</label>
+                    
+                    <input type="radio" id="q2c" name="q2" value="C">
+                    <label for="q2c"><span>C.</span> To signify that a quantity or degree is sufficient, satisfactory, or as much as needed.</label>
+                    
+                    <input type="radio" id="q2d" name="q2" value="D">
+                    <label for="q2d"><span>D.</span> To create a comparison between two nouns.</label>
+                </div>
+                <div class="explanation" id="q2-explanation"></div>
+            </div>
+
+            <!-- Q3 -->
+            <div class="question-block" id="q3-block">
+                <p class="question-text"><span>Q3.</span> What is the non-negotiable rule for word order when using 'enough' to modify an adjective?</p>
+                <div class="options-container">
+                    <input type="radio" id="q3a" name="q3" value="A">
+                    <label for="q3a"><span>A.</span> 'Enough' always comes *before* the adjective (e.g., 'enough strong').</label>
+                    
+                    <input type="radio" id="q3b" name="q3" value="B">
+                    <label for="q3b"><span>B.</span> 'Enough' always comes *after* the adjective (e.g., 'strong enough').</label>
+                    
+                    <input type="radio" id="q3c" name="q3" value="C">
+                    <label for="q3c"><span>C.</span> 'Enough' is placed at the very end of the sentence, after the noun.</label>
+                    
+                    <input type="radio" id="q3d" name="q3" value="D">
+                    <label for="q3d"><span>D.</span> The position is flexible and depends on the speaker's emphasis.</label>
+                </div>
+                <div class="explanation" id="q3-explanation"></div>
+            </div>
+
+            <!-- Q4 -->
+            <div class="question-block" id="q4-block">
+                <p class="question-text"><span>Q4.</span> What is the correct rule for using 'too' to modify an adverb?</p>
+                <div class="options-container">
+                    <input type="radio" id="q4a" name="q4" value="A">
+                    <label for="q4a"><span>A.</span> 'Too' always comes *after* the adverb (e.g., 'he speaks quickly too').</label>
+                    
+                    <input type="radio" id="q4b" name="q4" value="B">
+                    <label for="q4b"><span>B.</span> 'Too' always comes *before* the adverb (e.g., 'he speaks too quickly').</label>
+                    
+                    <input type="radio" id="q4c" name="q4" value="C">
+                    <label for="q4c"><span>C.</span> 'Too' is not used with adverbs; 'very' is used instead.</label>
+                    
+                    <input type="radio" id="q4d" name="q4" value="D">
+                    <label for="q4d"><span>D.</span> 'Too' must be replaced with 'too much' (e.g., 'he speaks too much quickly').</label>
+                </div>
+                <div class="explanation" id="q4-explanation"></div>
+            </div>
+
+            <!-- Q5 -->
+            <div class="question-block" id="q5-block">
+                <p class="question-text"><span>Q5.</span> When using 'too' to describe an excessive quantity of a noun, which statement is correct?</p>
+                <div class="options-container">
+                    <input type="radio" id="q5a" name="q5" value="A">
+                    <label for="q5a"><span>A.</span> You must always use 'too much' (e.g., 'too much books').</label>
+                    
+                    <input type="radio" id="q5b" name="q5" value="B">
+                    <label for="q5b"><span>B.</span> You must always use 'too many' (e.g., 'too many traffic').</label>
+                    
+                    <input type="radio" id="q5c" name="q5" value="C">
+                    <label for="q5c"><span>C.</span> You must use 'too much' for uncountable nouns (e.g., 'too much noise') and 'too many' for countable nouns (e.g., 'too many cars').</label>
+                    
+                    <input type="radio" id="q5d" name="q5" value="D">
+                    <label for="q5d"><span>D.</span> You can just use 'too' directly (e.g., 'too noise' or 'too cars').</label>
+                </div>
+                <div class="explanation" id="q5-explanation"></div>
+            </div>
+
+            <!-- === SECTION 2: True/False === -->
+            <h2 class="quiz-section-header">Q6-10: True/False Regarding Grammar Guidelines</h2>
+
+            <!-- Q6 -->
+            <div class="question-block" id="q6-block">
+                <p class="question-text"><span>Q6.</span> True or False: The word 'enough' always comes *after* the noun it modifies (e.g., 'We have cars enough').</p>
+                <div class="options-container">
+                    <input type="radio" id="q6a" name="q6" value="A">
+                    <label for="q6a"><span>A.</span> True</label>
+                    
+                    <input type="radio" id="q6b" name="q6" value="B">
+                    <label for="q6b"><span>B.</span> False</label>
+                </div>
+                <div class="explanation" id="q6-explanation"></div>
+            </div>
+
+            <!-- Q7 -->
+            <div class="question-block" id="q7-block">
+                <p class="question-text"><span>Q7.</span> True or False: The words 'too' and 'very' are interchangeable, but 'too' is considered more formal.</p>
+                <div class="options-container">
+                    <input type="radio" id="q7a" name="q7" value="A">
+                    <label for="q7a"><span>A.</span> True</label>
+                    
+                    <input type="radio" id="q7b" name="q7" value="B">
+                    <label for="q7b"><span>B.</span> False</label>
+                </div>
+                <div class="explanation" id="q7-explanation"></div>
+            </div>
+
+            <!-- Q8 -->
+            <div class="question-block" id="q8-block">
+                <p class="question-text"><span>Q8.</span> True or False: 'Too much' is used for countable nouns, and 'too many' is used for uncountable nouns.</p>
+                <div class="options-container">
+                    <input type="radio" id="q8a" name="q8" value="A">
+                    <label for="q8a"><span>A.</span> True</label>
+                    
+                    <input type="radio" id="q8b" name="q8" value="B">
+                    <label for="q8b"><span>B.</span> False</label>
+                </div>
+                <div class="explanation" id="q8-explanation"></div>
+            </div>
+
+            <!-- Q9 -->
+            <div class="question-block" id="q9-block">
+                <p class="question-text"><span>Q9.</span> True or False: The sentences 'The car is too old' and 'It can't be repaired' can be grammatically combined as 'The car is too old to be repaired.'</p>
+                <div class="options-container">
+                    <input type="radio" id="q9a" name="q9" value="A">
+                    <label for="q9a"><span>A.</span> True</label>
+                    
+                    <input type="radio" id="q9b" name="q9" value="B">
+                    <label for="q9b"><span>B.</span> False</label>
+                </div>
+                <div class="explanation" id="q9-explanation"></div>
+            </div>
+
+            <!-- Q10 -->
+            <div class="question-block" id="q10-block">
+                <p class="question-text"><span>Q10.</span> True or False: The structure 'enough of' (e.g., 'enough of my homework') is always grammatically incorrect and should be avoided.</p>
+                <div class="options-container">
+                    <input type="radio" id="q10a" name="q10" value="A">
+                    <label for="q10a"><span>A.</span> True</label>
+                    
+                    <input type="radio" id="q10b" name="q10" value="B">
+                    <label for="q10b"><span>B.</span> False</label>
+                </div>
+                <div class="explanation" id="q10-explanation"></div>
+            </div>
+
+            <!-- === SECTION 3: Matching === -->
+            <h2 class="quiz-section-header">Q11-15: Matching Examples and Explanations</h2>
+
+            <!-- Q11 -->
+            <div class="question-block" id="q11-block">
+                <p class="question-text"><span>Q11.</span> Match the example sentence to the grammar rule it demonstrates: 'He isn't working quickly enough.'</p>
+                <div class="options-container">
+                    <input type="radio" id="q11a" name="q11" value="A">
+                    <label for="q11a"><span>A.</span> Rule: too + adjective</label>
+                    
+                    <input type="radio" id="q11b" name="q11" value="B">
+                    <label for="q11b"><span>B.</span> Rule: enough + noun</label>
+                    
+                    <input type="radio" id="q11c" name="q11" value="C">
+                    <label for="q11c"><span>C.</span> Rule: adjective + enough</label>
+                    
+                    <input type="radio" id="q11d" name="q11" value="D">
+                    <label for="q11d"><span>D.</span> Rule: adverb + enough</label>
+                </div>
+                <div class="explanation" id="q11-explanation"></div>
+            </div>
+
+            <!-- Q12 -->
+            <div class="question-block" id="q12-block">
+                <p class="question-text"><span>Q12.</span> Match the example sentence to the grammar rule it demonstrates: 'The team has too many players.'</p>
+                <div class="options-container">
+                    <input type="radio" id="q12a" name="q12" value="A">
+                    <label for="q12a"><span>A.</span> Rule: too much + uncountable noun</label>
+                    
+                    <input type="radio" id="q12b" name="q12" value="B">
+                    <label for="q12b"><span>B.</span> Rule: too many + countable noun</label>
+                    
+                    <input type="radio" id="q12c" name="q12" value="C">
+                    <label for="q12c"><span>C.</span> Rule: enough + noun</label>
+                    
+                    <input type="radio" id="q12d" name="q12" value="D">
+                    <label for="q12d"><span>D.</span> Rule: too + adjective</label>
+                </div>
+                <div class="explanation" id="q12-explanation"></div>
+            </div>
+
+            <!-- Q13 -->
+            <div class="question-block" id="q13-block">
+                <p class="question-text"><span>Q13.</span> Match the example sentence to the grammar rule it demonstrates: 'The coffee is too hot for me to drink.'</p>
+                <div class="options-container">
+                    <input type="radio" id="q13a" name="q13" value="A">
+                    <label for="q13a"><span>A.</span> Rule: too + adjective (simple)</label>
+                    
+                    <input type="radio" id="q13b" name="q13" value="B">
+                    <label for="q13b"><span>B.</span> Rule: adjective + enough + to-infinitive</label>
+                    
+                    <input type="radio" id="q13c" name="q13" value="C">
+                    <label for="q13c"><span>C.</span> Rule: too + adjective + 'for' + object + to-infinitive</label>
+                    
+                    <input type="radio" id="q13d" name="q13" value="D">
+                    <label for="q13d"><span>D.</span> Rule: too much + noun + to-infinitive</label>
+                </div>
+                <div class="explanation" id="q13-explanation"></div>
+            </div>
+
+            <!-- Q14 -->
+            <div class="question-block" id="q14-block">
+                <p class="question-text"><span>Q14.</span> Match the example sentence to the grammar rule it demonstrates: 'I think he worries too much.'</p>
+                <div class="options-container">
+                    <input type="radio" id="q14a" name="q14" value="A">
+                    <label for="q14a"><span>A.</span> Rule: 'too much' used after a verb to modify it.</label>
+                    
+                    <input type="radio" id="q14b" name="q14" value="B">
+                    <label for="q14b"><span>B.</span> Rule: 'too much' used before an uncountable noun.</label>
+                    
+                    <input type="radio" id="q14c" name="q14" value="C">
+                    <label for="q14c"><span>C.</span> Rule: 'too' used before an adverb.</label>
+                    
+                    <input type="radio" id="q14d" name="q14" value="D">
+                    <label for="q14d"><span>D.</span> Rule: 'too much' used before an adjective.</label>
+                </div>
+                <div class="explanation" id="q14-explanation"></div>
+            </div>
+
+            <!-- Q15 -->
+            <div class="question-block" id="q15-block">
+                <p class="question-text"><span>Q15.</span> Match the example sentence to the grammar rule it demonstrates: 'I haven't read enough of the book yet.'</p>
+                <div class="options-container">
+                    <input type="radio" id="q15a" name="q15" value="A">
+                    <label for="q15a"><span>A.</span> Rule: enough + noun</label>
+                    
+                    <input type="radio" id="q15b" name="q15" value="B">
+                    <label for="q15b"><span>B.</span> Rule: adjective + enough</label>
+                    
+                    <input type="radio" id="q15c" name="q15" value="C">
+                    <label for="q15c"><span>C.</span> Rule: 'enough of' + determiner + noun</label>
+                    
+                    <input type="radio" id="q15d" name="q15" value="D">
+                    <label for="q15d"><span>D.</span> Rule: 'enough' used as a pronoun.</label>
+                </div>
+                <div class="explanation" id="q15-explanation"></div>
+            </div>
+
+            <!-- === SECTION 4: Analytical === -->
+            <h2 class="quiz-section-header">Q16-20: Analytical/Contextual/Situational</h2>
+
+            <!-- Q16 -->
+            <div class="question-block" id="q16-block">
+                <p class="question-text"><span>Q16.</span> Which sentence has the *identical* meaning to: 'The explanation was too complicated for us to understand'?</p>
+                <div class="options-container">
+                    <input type="radio" id="q16a" name="q16" value="A">
+                    <label for="q16a"><span>A.</span> The explanation was not complicated enough for us to understand.</label>
+                    
+                    <input type="radio" id="q16b" name="q16" value="B">
+                    <label for="q16b"><span>B.</span> The explanation was very complicated for us to understand.</label>
+                    
+                    <input type="radio" id="q16c" name="q16" value="C">
+                    <label for="q16c"><span>C.</span> The explanation was not simple enough for us to understand.</label>
+                    
+                    <input type="radio" id="q16d" name="q16" value="D">
+                    <label for="q16d"><span>D.</span> The explanation was simple enough for us to understand.</label>
+                </div>
+                <div class="explanation" id="q16-explanation"></div>
+            </div>
+
+            <!-- Q17 -->
+            <div class="question-block" id="q17-block">
+                <p class="question-text"><span>Q17.</span> What is the precise meaning of the sentence: 'The company doesn't have big enough offices'?</p>
+                <div class="options-container">
+                    <input type="radio" id="q17a" name="q17" value="A">
+                    <label for="q17a"><span>A.</span> The company has some big offices, but it needs a larger quantity of them.</label>
+                    
+                    <input type="radio" id="q17b" name="q17" value="B">
+                    <label for="q17b"><span>B.</span> The company has no offices at all.</label>
+                    
+                    <input type="radio" id="q17c" name="q17" value="C">
+                    <label for="q17c"><span>C.</span> The company's existing offices are all insufficiently large.</label>
+                    
+                    <input type="radio" id="q17d" name="q17" value="D">
+                    <label for="q17d"><span>D.</span> The company has too many offices.</label>
+                </div>
+                <div class="explanation" id="q17-explanation"></div>
+            </div>
+
+            <!-- Q18 -->
+            <div class="question-block" id="q18-block">
+                <p class="question-text"><span>Q18.</span> Which of the following sentences contains a grammatical error?</p>
+                <div class="options-container">
+                    <input type="radio" id="q18a" name="q18" value="A">
+                    <label for="q18a"><span>A.</span> I have too much homework to do.</label>
+                    
+                    <input type="radio" id="q18b" name="q18" value="B">
+                    <label for="q18b"><span>B.</span> He is too much short to be a supermodel.</label>
+                    
+                    <input type="radio" id="q18c" name="q18" value="C">
+                    <label for="q18c"><span>C.</span> I'm not strong enough to lift that.</label>
+                    
+                    <input type="radio" id="q18d" name="q18" value="D">
+                    <label for="q18d"><span>D.</span> She has eaten enough of her dinner.</label>
+                </div>
+                <div class="explanation" id="q18-explanation"></div>
+            </div>
+
+            <!-- Q19 -->
+            <div class="question-block" id="q19-block">
+                <p class="question-text"><span>Q19.</span> A student says, 'I've had ______! I am leaving.' What is the only word that can idiomatically fill the blank to mean 'I have reached my limit'?</p>
+                <div class="options-container">
+                    <input type="radio" id="q19a" name="q19" value="A">
+                    <label for="q19a"><span>A.</span> too</label>
+                    
+                    <input type="radio" id="q19b" name="q19" value="B">
+                    <label for="q19b"><span>B.</span> too much</label>
+                    
+                    <input type="radio" id="q19c" name="q19" value="C">
+                    <label for="q19c"><span>C.</span> enough</label>
+                    
+                    <input type="radio" id="q19d" name="q19" value="D">
+                    <label for="q19d"><span>D.</span> very</label>
+                </div>
+                <div class="explanation" id="q19-explanation"></div>
+            </div>
+
+            <!-- Q20 -->
+            <div class="question-block" id="q20-block">
+                <p class="question-text"><span>Q20.</span> Which sentence implies that the *quantity* of available items is the problem, not their *quality*?</p>
+                <div class="options-container">
+                    <input type="radio" id="q20a" name="q20" value="A">
+                    <label for="q20a"><span>A.</span> The mechanics don't have good enough tools.</label>
+                    
+                    <input type="radio" id="q20b" name="q20" value="B">
+                    <label for="q20b"><span>B.</span> The mechanics' tools are too old.</label>
+                    
+                    <input type="radio" id="q20c" name="q20" value="C">
+                    <label for="q20c"><span>C.</span> The mechanics' tools are not strong enough.</label>
+                    
+                    <input type="radio" id="q20d" name="q20" value="D">
+                    <label for="q20d"><span>D.</span> The mechanics don't have enough good tools.</label>
+                </div>
+                <div class="explanation" id="q20-explanation"></div>
+            </div>
+
+            <!-- === Submission Button === -->
+            <div class="button-container">
+                <button type="submit" id="submitButton" class="quiz-button">Check Answers</button>
+                <button type="button" id="tryAgainButton" class="quiz-button hidden">Try Again</button>
+            </div>
+
+        </form>
+    </div>
+
+    <script>
+        // --- 1. Define Correct Answers and Explanations ---
+        const correctAnswers = {
+            q1: { answer: 'B', explanation: "<strong>Explanation:</strong> This is the core function of 'too'. It indicates that a limit has been passed, making something undesirable." },
+            q2: { answer: 'C', explanation: "<strong>Explanation:</strong> This is the correct definition. 'Enough' means the standard has been met." },
+            q3: { answer: 'B', explanation: "<strong>Explanation:</strong> This is the correct rule. The adjective or adverb must precede 'enough'." },
+            q4: { answer: 'B', explanation: "<strong>Explanation:</strong> This is the correct rule, parallel to the rule for adjectives ('too + adjective/adverb')." },
+            q5: { answer: 'C', explanation: "<strong>Explanation:</strong> This correctly states the rule for using 'too' with nouns." },
+            q6: { answer: 'B', explanation: "<strong>Explanation:</strong> This statement is false. The rule for nouns is the opposite of the rule for adjectives. 'Enough' comes *before* the noun (e.g., 'enough cars')." },
+            q7: { answer: 'B', explanation: "<strong>Explanation:</strong> This is false. They are not interchangeable. 'Very' is an intensifier (e.g., 'very hot'), while 'too' implies a problem or excess (e.g., 'too hot to drink')." },
+            q8: { answer: 'B', explanation: "<strong>Explanation:</strong> This is false. The rule is the reverse: 'too much' for uncountable nouns (e.g., 'too much sugar') and 'too many' for countable nouns (e.g., 'too many problems')." },
+            q9: { answer: 'A', explanation: "<strong>Explanation:</strong> This is a correct transformation. The structure 'too + adjective + to-infinitive' is used to link an excessive quality to its negative consequence." },
+            q10: { answer: 'B', explanation: "<strong>Explanation:</strong> This is false. 'Enough of' is grammatically *required* when the noun is preceded by a determiner (e.g., 'a', 'the', 'my', 'this'). For example, 'I've had enough of *this* noise.'" },
+            q11: { answer: 'D', explanation: "<strong>Explanation:</strong> This is correct. 'Quickly' is an adverb, and 'enough' is correctly placed after it." },
+            q12: { answer: 'B', explanation: "<strong>Explanation:</strong> This is correct. 'Players' is a plural, countable noun, and 'too many' is used to indicate an excess." },
+            q13: { answer: 'C', explanation: "<strong>Explanation:</strong> This is correct. The structure is used when the subject of the adjective ('coffee') is different from the subject of the infinitive ('me')." },
+            q14: { answer: 'A', explanation: "<strong>Explanation:</strong> This is correct. 'Too much' is placed after the verb ('worries') to indicate that the action is excessive." },
+            q15: { answer: 'C', explanation: "<strong>Explanation:</strong> This is correct. The structure 'enough of' is used because the noun 'book' is preceded by the determiner 'the'." },
+            q16: { answer: 'C', explanation: "<strong>Explanation:</strong> This is correct. 'Too complicated' (excessively complex) is the same as 'not simple enough' (insufficiently simple)." },
+            q17: { answer: 'C', explanation: "<strong>Explanation:</strong> This is correct. 'Big enough' (adjective + enough) modifies the *quality* (the size). The problem is that the offices are too small." },
+            q18: { answer: 'B', explanation: "<strong>Explanation:</strong> This is incorrect. 'Too much' cannot be used to modify an adjective ('short'). The correct form is 'He is *too* short...'._" },
+            q19: { answer: 'C', explanation: "<strong>Explanation:</strong> This is correct. 'I've had enough' is a common idiom meaning 'I can't tolerate this anymore' or 'I am full.'" },
+            q20: { answer: 'D', explanation: "<strong>Explanation:</strong> This is correct. It implies they *have* some 'good tools', but the *quantity* of them is insufficient ('not enough')." }
+        };
+
+        // --- 2. Get DOM Elements ---
+        const quizForm = document.getElementById('quizForm');
+        const submitButton = document.getElementById('submitButton');
+        const tryAgainButton = document.getElementById('tryAgainButton');
+        const resultsSummary = document.getElementById('results-summary');
+
+        // --- 3. Handle Quiz Submission ---
+        quizForm.addEventListener('submit', function(event) {
+            event.preventDefault(); // Stop form from reloading page
+            
+            let score = 0;
+            const totalQuestions = 20;
+
+            // Loop through all questions
+            for (let i = 1; i <= totalQuestions; i++) {
+                const questionName = `q${i}`;
+                const questionData = correctAnswers[questionName];
+                
+                // Find the selected radio button for this question
+                const selectedInput = document.querySelector(`input[name="${questionName}"]:checked`);
+                
+                // Get all labels for this question to apply feedback
+                const allLabels = document.querySelectorAll(`label[for^="${questionName}"]`);
+                const allInputs = document.querySelectorAll(`input[name="${questionName}"]`);
+                
+                // Get the explanation element
+                const explanationEl = document.getElementById(`${questionName}-explanation`);
+                explanationEl.innerHTML = questionData.explanation;
+                explanationEl.style.display = 'block';
+
+                // Disable all inputs for this question
+                allInputs.forEach(input => {
+                    input.disabled = true;
+                });
+
+                if (selectedInput) {
+                    const selectedValue = selectedInput.value;
+                    const selectedLabel = selectedInput.nextElementSibling; // The <label> is next sibling
+
+                    if (selectedValue === questionData.answer) {
+                        // Correct answer
+                        score++;
+                        selectedLabel.classList.add('feedback-correct');
+                    } else {
+                        // Incorrect answer
+                        selectedLabel.classList.add('feedback-incorrect');
+                        // Also highlight the correct answer
+                        const correctInput = document.getElementById(`${questionName}${questionData.answer.toLowerCase()}`);
+                        if (correctInput) {
+                            correctInput.nextElementSibling.classList.add('feedback-correct-answer');
+                        }
+                    }
+                } else {
+                    // No answer selected - just highlight the correct one
+                     const correctInput = document.getElementById(`${questionName}${questionData.answer.toLowerCase()}`);
+                     if (correctInput) {
+                         correctInput.nextElementSibling.classList.add('feedback-correct-answer');
+                     }
+                }
+            }
+
+            // --- 4. Display Final Score ---
+            resultsSummary.innerHTML = `
+                <h2>Quiz Complete!</h2>
+                <p>You scored <strong>${score}</strong> out of <strong>${totalQuestions}</strong>.</p>
+            `;
+            resultsSummary.style.display = 'block';
+
+            // Show/hide buttons
+            submitButton.classList.add('hidden');
+            tryAgainButton.classList.remove('hidden');
+
+            // Scroll to top to see results
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        // --- 5. Handle "Try Again" ---
+        tryAgainButton.addEventListener('click', function() {
+            // Reset the form
+            quizForm.reset();
+            
+            // Loop through all questions to remove feedback
+            for (let i = 1; i <= 20; i++) {
+                const questionName = `q${i}`;
+                
+                // Remove feedback classes from labels
+                const allLabels = document.querySelectorAll(`label[for^="${questionName}"]`);
+                allLabels.forEach(label => {
+                    label.classList.remove('feedback-correct', 'feedback-incorrect', 'feedback-correct-answer');
+                });
+                
+                // Re-enable inputs
+                const allInputs = document.querySelectorAll(`input[name="${questionName}"]`);
+                allInputs.forEach(input => {
+                    input.disabled = false;
+                });
+                
+                // Hide explanation
+                const explanationEl = document.getElementById(`${questionName}-explanation`);
+                explanationEl.style.display = 'none';
+                explanationEl.innerHTML = '';
+            }
+            
+            // Hide results summary
+            resultsSummary.style.display = 'none';
+            
+            // Show/hide buttons
+            submitButton.classList.remove('hidden');
+            tryAgainButton.classList.add('hidden');
+            
+            // Scroll to top
+             window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+    </script>
+</body>
+</html>
